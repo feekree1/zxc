@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { font-family: 'Kanit', sans-serif; }</style>
+</head>
+<body class="bg-slate-900 min-h-screen flex items-center justify-center p-6 relative overflow-hidden">
+
+    <div class="absolute top-0 left-0 w-96 h-96 bg-orange-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-x-1/2 -translate-y-1/2"></div>
+    <div class="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 translate-x-1/2 translate-y-1/2"></div>
+
+    <div class="relative z-10 w-full max-w-5xl">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl md:text-6xl font-bold text-white mb-4 tracking-tight">QR Dining System</h1>
+            <p class="text-slate-400 text-lg">ระบบจัดการร้านอาหารครบวงจร เชื่อมต่อ ครัว-ลูกค้า-ผู้จัดการ</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <a href="/customer" class="group relative bg-white/10 backdrop-blur-lg border border-white/10 p-8 rounded-2xl hover:bg-white/20 transition duration-300 transform hover:-translate-y-2">
+                <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-orange-500 w-12 h-12 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                    <i class="fa-solid fa-utensils text-white text-xl"></i>
+                </div>
+                <div class="mt-6 text-center">
+                    <h3 class="text-2xl font-bold text-white mb-2">ลูกค้า</h3>
+                    <p class="text-slate-300 text-sm">สแกน QR สั่งอาหาร และชำระเงิน</p>
+                </div>
+            </a>
+
+            <a href="/kitchen" class="group relative bg-white/10 backdrop-blur-lg border border-white/10 p-8 rounded-2xl hover:bg-white/20 transition duration-300 transform hover:-translate-y-2">
+                <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-blue-500 w-12 h-12 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                    <i class="fa-solid fa-fire-burner text-white text-xl"></i>
+                </div>
+                <div class="mt-6 text-center">
+                    <h3 class="text-2xl font-bold text-white mb-2">ฝ่ายครัว</h3>
+                    <p class="text-slate-300 text-sm">รับออเดอร์ จัดเตรียม และแจ้งเสิร์ฟ</p>
+                </div>
+            </a>
+
+            <a href="/admin" class="group relative bg-white/10 backdrop-blur-lg border border-white/10 p-8 rounded-2xl hover:bg-white/20 transition duration-300 transform hover:-translate-y-2">
+                <div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-700 w-12 h-12 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                    <i class="fa-solid fa-user-tie text-white text-xl"></i>
+                </div>
+                <div class="mt-6 text-center">
+                    <h3 class="text-2xl font-bold text-white mb-2">ผู้จัดการ</h3>
+                    <p class="text-slate-300 text-sm">จัดการเมนู สร้าง QR Code และดูยอดขาย</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

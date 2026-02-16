@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Kitchen Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Kanit', sans-serif; background-color: #1f2937; color: white; }
+        /* Custom Scrollbar */
+        .column-scroll::-webkit-scrollbar { width: 6px; }
+        .column-scroll::-webkit-scrollbar-track { background: #374151; }
+        .column-scroll::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        
+        /* Animations */
+        .card-anim { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .active-table { background-color: #f97316; color: white; border-color: #f97316; }
+        .inactive-table { background-color: #374151; color: #9ca3af; border-color: #4b5563; }
+        .inactive-table:hover { background-color: #4b5563; color: white; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-gray-900 border-b border-gray-700 px-6 py-4 flex justify-between items-center shrink-0 shadow-lg z-20">
+        <div class="flex items-center gap-4">
+            <div class="bg-orange-500 p-2 rounded-lg">
+                <i class="fa-solid fa-fire-burner text-2xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-wide">KITCHEN MONITOR</h1>
+                <p class="text-xs text-gray-400">ระบบจัดการออเดอร์รายโต๊ะ</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <div class="text-3xl font-mono font-bold text-orange-400" id="clock">--:--</div>
+            <div class="flex items-center gap-2 justify-end text-xs text-gray-500">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span> Live System
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        
+        <aside class="w-64 bg-gray-900 border-r border-gray-700 flex flex-col z-10 shadow-xl">
+            <div class="p-4 border-b border-gray-700">
+                <h2 class="text-gray-400 text-xs uppercase font-bold tracking-wider mb-2">ตัวเลือกการแสดงผล</h2>
+                <button onclick="filterTable('ALL')" id="btn-all" class="w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center transition active-table">
+                    <span><i class="fa-solid fa-layer-group mr-2"></i> ดูทุกโต๊ะ</span>
+                    <span id="badge-all" class="bg-white/20 text-xs px-2 py-0.5 rounded-full">0</span>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-4 space-y-2 column-scroll">
+                <h2 class="text-gray-400 text-xs uppercase font-bold tracking-wider mb-2">เลือกดูรายโต๊ะ</h2>
+                <div id="table-list-container" class="space-y-2">
+                    </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-x-auto overflow-y-hidden p-6 bg-gray-800/50">
+            <div class="flex gap-6 h-full min-w-[1024px]">
+                
+                <div class="flex-1 flex flex-col bg-gray-800 rounded-2xl border border-gray-700 shadow-lg">
+                    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800 rounded-t-2xl">
+                        <h2 class="font-bold text-lg text-green-400 flex items-center gap-2">
+                            <i class="fa-solid fa-bell animate-swing"></i> รายการใหม่ (New)
+                        </h2>
+                        <span id="count-new" class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-sm font-bold">0</span>
+                    </div>
+                    <div id="col-new" class="flex-1 overflow-y-auto p-4 space-y-4 column-scroll bg-gray-900/30"></div>
+                </div>
+
+                <div class="flex-1 flex flex-col bg-gray-800 rounded-2xl border border-gray-700 shadow-lg">
+                    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800 rounded-t-2xl">
+                        <h2 class="font-bold text-lg text-orange-400 flex items-center gap-2">
+                            <i class="fa-solid fa-fire animate-pulse"></i> กำลังทำ (Cooking)
+                        </h2>
+                        <span id="count-cooking" class="bg-orange-500/20 text-orange-400 px-3 py-1 rounded-full text-sm font-bold">0</span>
+                    </div>
+                    <div id="col-cooking" class="flex-1 overflow-y-auto p-4 space-y-4 column-scroll bg-gray-900/30"></div>
+                </div>
+
+                <div class="flex-1 flex flex-col bg-gray-800 rounded-2xl border border-gray-700 shadow-lg opacity-80">
+                    <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-gray-800 rounded-t-2xl">
+                        <h2 class="font-bold text-lg text-slate-400 flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> เสิร์ฟแล้ว (Served)
+                        </h2>
+                        <span id="count-served" class="bg-slate-600/20 text-slate-400 px-3 py-1 rounded-full text-sm font-bold">0</span>
+                    </div>
+                    <div id="col-served" class="flex-1 overflow-y-auto p-4 space-y-4 column-scroll bg-gray-900/30"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Global Variables ---
+        let allOrders = [];
+        let tables = [];
+        let currentFilter = 'ALL'; // เก็บสถานะว่าเลือกโต๊ะไหนอยู่ (ALL หรือ เลขโต๊ะ)
+
+        // Clock
+        setInterval(() => document.getElementById('clock').innerText = new Date().toLocaleTimeString('th-TH'), 1000);
+
+        // --- Fetch Data ---
+        async function init() {
+            await fetchTables(); // ดึงรายชื่อโต๊ะก่อน
+            fetchOrders(); // แล้วดึงออเดอร์
+            setInterval(fetchOrders, 3000); // Auto refresh order
+        }
+
+        async function fetchTables() {
+            try {
+                const res = await fetch('/api/tables');
+                tables = await res.json();
+                renderSidebar();
+            } catch(e) { console.error(e); }
+        }
+
+        async function fetchOrders() {
+            try {
+                const res = await fetch('/api/orders');
+                const data = await res.json();
+                allOrders = data.filter(o => o.status !== 'pending_payment');
+                
+                updateSidebarCounts(); // อัปเดตตัวเลขจำนวนออเดอร์ใน sidebar
+                distributeOrders();    // แสดงผลลงบอร์ด
+            } catch (err) { console.error(err); }
+        }
+
+        // --- Sidebar Logic ---
+
+        function renderSidebar() {
+            const container = document.getElementById('table-list-container');
+            // เรียงเลขโต๊ะให้สวยงาม
+            tables.sort((a, b) => a.number.localeCompare(b.number, undefined, {numeric: true}));
+            
+            container.innerHTML = tables.map(t => `
+                <button onclick="filterTable('${t.number}')" id="btn-table-${t.number}" class="w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center transition border inactive-table">
+                    <span>โต๊ะ ${t.number}</span>
+                    <span id="badge-table-${t.number}" class="bg-gray-600 text-white text-xs px-2 py-0.5 rounded-full opacity-0">0</span>
+                </button>
+            `).join('');
+            
+            updateSidebarHighlight();
+        }
+
+        function filterTable(tableNo) {
+            currentFilter = tableNo;
+            updateSidebarHighlight();
+            distributeOrders();
+        }
+
+        function updateSidebarHighlight() {
+            // Reset All Buttons
+            document.getElementById('btn-all').className = 'w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center transition border ' + (currentFilter === 'ALL' ? 'active-table' : 'inactive-table');
+            
+            tables.forEach(t => {
+                const btn = document.getElementById(`btn-table-${t.number}`);
+                if(btn) {
+                    const isActive = currentFilter === t.number;
+                    btn.className = 'w-full py-3 px-4 rounded-xl font-bold text-left flex justify-between items-center transition border ' + (isActive ? 'active-table' : 'inactive-table');
+                }
+            });
+        }
+
+        function updateSidebarCounts() {
+            // นับจำนวนออเดอร์ที่ Active (New + Cooking) ของแต่ละโต๊ะ
+            const counts = {};
+            let totalActive = 0;
+
+            allOrders.forEach(o => {
+                if(o.status === 'paid' || o.status === 'pending' || o.status === 'cooking') {
+                    counts[o.table] = (counts[o.table] || 0) + 1;
+                    totalActive++;
+                }
+            });
+
+            // Update Badge "All"
+            document.getElementById('badge-all').innerText = totalActive;
+
+            // Update Badge แต่ละโต๊ะ
+            tables.forEach(t => {
+                const badge = document.getElementById(`badge-table-${t.number}`);
+                const count = counts[t.number] || 0;
+                if(badge) {
+                    badge.innerText = count;
+                    badge.classList.toggle('opacity-0', count === 0); // ซ่อนถ้าเป็น 0
+                    badge.className = count > 0 ? 'bg-red-500 text-white text-xs px-2 py-0.5 rounded-full' : 'bg-gray-600 text-white text-xs px-2 py-0.5 rounded-full opacity-0';
+                }
+            });
+        }
+
+        // --- Kanban Board Logic ---
+
+        function distributeOrders() {
+            const colNew = document.getElementById('col-new');
+            const colCooking = document.getElementById('col-cooking');
+            const colServed = document.getElementById('col-served');
+
+            const newOrders = [];
+            const cookingOrders = [];
+            const servedOrders = [];
+
+            // กรองออเดอร์ตามโต๊ะที่เลือก (หรือเอาทั้งหมดถ้าเลือก ALL)
+            const filteredOrders = currentFilter === 'ALL' 
+                ? allOrders 
+                : allOrders.filter(o => o.table === currentFilter);
+
+            filteredOrders.forEach(o => {
+                if (o.status === 'paid' || o.status === 'pending') {
+                    newOrders.push(createCard(o, 'new'));
+                } else if (o.status === 'cooking') {
+                    cookingOrders.push(createCard(o, 'cooking'));
+                } else if (o.status === 'served') {
+                    servedOrders.push(createCard(o, 'served'));
+                }
+            });
+
+            updateColumn(colNew, newOrders.join(''), 'count-new', newOrders.length);
+            updateColumn(colCooking, cookingOrders.join(''), 'count-cooking', cookingOrders.length);
+            updateColumn(colServed, servedOrders.slice(0, 10).join(''), 'count-served', servedOrders.length);
+        }
+
+        function updateColumn(element, html, countId, count) {
+            if (element.innerHTML !== html) element.innerHTML = html;
+            document.getElementById(countId).innerText = count;
+        }
+
+        function createCard(o, type) {
+            let borderClass, btnHtml, timeColor;
+
+            if (type === 'new') {
+                borderClass = 'border-l-4 border-green-500 bg-gray-700';
+                timeColor = 'text-green-300';
+                btnHtml = `<button onclick="updateStatus(${o.id}, 'cooking')" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg transition shadow-lg hover:shadow-green-500/30"><i class="fa-solid fa-fire-burner"></i> เริ่มปรุง</button>`;
+            } else if (type === 'cooking') {
+                borderClass = 'border-l-4 border-orange-500 bg-gray-700 ring-1 ring-orange-500/30';
+                timeColor = 'text-orange-300';
+                btnHtml = `<button onclick="updateStatus(${o.id}, 'served')" class="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-bold rounded-lg transition shadow-lg hover:shadow-orange-500/30"><i class="fa-solid fa-bell-concierge"></i> เสร็จ/เสิร์ฟ</button>`;
+            } else { 
+                borderClass = 'border-l-4 border-gray-500 bg-gray-700/50 grayscale opacity-70';
+                timeColor = 'text-gray-400';
+                btnHtml = `<div class="text-center py-2 text-gray-500 font-medium bg-gray-800 rounded-lg"><i class="fa-solid fa-check"></i> เรียบร้อย</div>`;
+            }
+
+            return `
+            <div class="rounded-xl shadow-lg p-4 flex flex-col gap-3 ${borderClass} card-anim mb-4 relative group hover:bg-gray-700 transition">
+                <div class="flex justify-between items-start border-b border-gray-600 pb-2">
+                    <div>
+                        <div class="text-2xl font-bold text-white tracking-tighter">โต๊ะ ${o.table}</div>
+                        <div class="text-xs ${timeColor} mt-1"><i class="fa-regular fa-clock"></i> ${o.time}</div>
+                    </div>
+                    <span class="text-xs text-gray-400">#${o.id}</span>
+                </div>
+                <ul class="space-y-2 max-h-48 overflow-y-auto pr-1 custom-scroll">
+                    ${o.items.map(item => `
+                        <li class="flex justify-between items-center text-sm">
+                            <span class="text-gray-200 w-2/3 truncate">${item.name}</span>
+                            <span class="font-bold bg-gray-600 px-2 py-0.5 rounded text-white shadow">x${item.qty}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+                <div class="mt-auto pt-2">${btnHtml}</div>
+            </div>`;
+        }
+
+        async function updateStatus(id, status) {
+            await fetch(`/api/orders/${id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ status })
+            });
+            fetchOrders();
+        }
+
+        // Start
+        init();
+    </script>
+</body>
+</html>

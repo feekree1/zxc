@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สั่งอาหาร - Moom Aroi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .slide-up { animation: slideUp 0.3s ease-out forwards; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .blink { animation: blinker 1.5s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body class="bg-gray-50 pb-32">
+
+    <header class="bg-white shadow-sm sticky top-0 z-20 px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-orange-500 text-white w-10 h-10 rounded-xl flex items-center justify-center font-bold text-lg shadow-md">
+                <span id="table-display">--</span>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold text-slate-800 leading-tight">Moom Aroi</h1>
+                <p class="text-xs text-gray-500">โต๊ะของคุณ</p>
+            </div>
+        </div>
+        
+        <button onclick="openHistoryModal()" class="flex flex-col items-center justify-center text-gray-400 hover:text-orange-500 transition">
+            <div class="relative">
+                <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                <span id="active-order-badge" class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full border-2 border-white hidden"></span>
+            </div>
+            <span class="text-[10px] font-medium">ที่สั่งแล้ว</span>
+        </button>
+    </header>
+
+    <main class="p-4 container mx-auto max-w-md">
+        <div class="flex gap-3 overflow-x-auto hide-scrollbar mb-6 pb-2 sticky top-16 bg-gray-50 z-10 py-2">
+            <button class="whitespace-nowrap px-4 py-2 bg-slate-800 text-white rounded-full text-sm font-medium shadow-lg transition-all scale-100 category-btn">ทั้งหมด</button>
+            <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium hover:bg-gray-100 category-btn">จานหลัก</button>
+            <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium hover:bg-gray-100 category-btn">ทานเล่น</button>
+            <button class="whitespace-nowrap px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium hover:bg-gray-100 category-btn">เครื่องดื่ม</button>
+        </div>
+
+        <div id="menu-container" class="space-y-4 pb-10">
+            <div class="text-center py-10 text-gray-400">กำลังโหลดเมนู...</div>
+        </div>
+    </main>
+
+    <div id="cart-bar" class="fixed bottom-4 left-4 right-4 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl transform translate-y-[150%] transition-transform duration-300 z-30 flex justify-between items-center cursor-pointer active:scale-95" onclick="openCartModal()">
+        <div class="flex items-center gap-4">
+            <div class="bg-orange-500 w-12 h-12 rounded-full flex items-center justify-center font-bold shadow-lg text-lg border-2 border-slate-800 relative -mt-6">
+                <span id="cart-count">0</span>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-xs text-gray-400">ยอดรวม (ยังไม่สั่ง)</span>
+                <span class="text-xl font-bold" id="cart-total">฿0</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 font-bold text-orange-400 pr-2">
+            ดูตะกร้า <i class="fa-solid fa-chevron-up"></i>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="fixed inset-0 bg-black/60 z-40 hidden flex items-end sm:items-center justify-center backdrop-blur-sm transition-opacity">
+        <div class="bg-white w-full max-w-md h-[85vh] sm:h-auto sm:rounded-2xl rounded-t-2xl flex flex-col slide-up shadow-2xl">
+            <div class="flex justify-between items-center p-5 border-b border-gray-100">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-basket-shopping text-orange-500"></i> ตะกร้าสินค้า
+                </h2>
+                <button onclick="closeCartModal()" class="w-8 h-8 rounded-full bg-gray-100 text-gray-500 hover:bg-red-100 hover:text-red-500 transition flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-5 space-y-4" id="cart-items-list">
+                </div>
+
+            <div class="p-5 border-t border-gray-100 bg-gray-50 rounded-b-2xl">
+                <div class="flex justify-between items-end mb-4">
+                    <span class="text-gray-500">ยอดรวมทั้งหมด</span>
+                    <span class="text-3xl font-bold text-orange-600" id="cart-modal-total">฿0</span>
+                </div>
+                <button onclick="goToPayment()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-black transition flex justify-between px-6 items-center">
+                    <span>ไปชำระเงิน</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-6 shadow-2xl slide-up">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-slate-800">เลือกวิธีการชำระเงิน</h2>
+                <button onclick="closePaymentModal()" class="text-gray-400 hover:text-slate-600"><i class="fa-solid fa-chevron-down"></i></button>
+            </div>
+            
+            <div class="space-y-3 mb-6">
+                <label class="flex items-center gap-4 p-4 border rounded-xl cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition has-[:checked]:bg-orange-50 has-[:checked]:border-orange-500 has-[:checked]:shadow-md ring-1 ring-transparent has-[:checked]:ring-orange-500">
+                    <input type="radio" name="payment" value="transfer" class="accent-orange-500 w-5 h-5" checked>
+                    <div class="bg-indigo-100 w-10 h-10 rounded-lg flex items-center justify-center text-indigo-600">
+                        <i class="fa-solid fa-qrcode text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-bold text-slate-800 block">โอนจ่าย / สแกน QR</span>
+                        <span class="text-xs text-slate-500">Mobile Banking ทุกธนาคาร</span>
+                    </div>
+                </label>
+
+                <label class="flex items-center gap-4 p-4 border rounded-xl cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition has-[:checked]:bg-orange-50 has-[:checked]:border-orange-500 has-[:checked]:shadow-md ring-1 ring-transparent has-[:checked]:ring-orange-500">
+                    <input type="radio" name="payment" value="cash" class="accent-orange-500 w-5 h-5">
+                    <div class="bg-yellow-100 w-10 h-10 rounded-lg flex items-center justify-center text-yellow-600">
+                        <i class="fa-solid fa-coins text-xl"></i>
+                    </div>
+                    <div class="flex-1">
+                        <span class="font-bold text-slate-800 block">เงินสด</span>
+                        <span class="text-xs text-slate-500">ชำระที่เคาน์เตอร์</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="flex justify-between items-center mb-4 pt-4 border-t border-dashed">
+                <span class="text-gray-600">ยอดที่ต้องชำระ</span>
+                <span class="text-2xl font-bold text-orange-600" id="final-total">฿0</span>
+            </div>
+
+            <button onclick="confirmOrder()" class="w-full bg-orange-500 text-white py-3.5 rounded-xl font-bold text-lg shadow-lg hover:bg-orange-600 transition">
+                ยืนยันการสั่งซื้อ
+            </button>
+        </div>
+    </div>
+
+    <div id="history-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-end sm:items-center justify-center backdrop-blur-sm">
+        <div class="bg-white w-full max-w-md h-[90vh] sm:h-[80vh] rounded-t-2xl sm:rounded-2xl flex flex-col slide-up shadow-2xl">
+            <div class="bg-slate-900 text-white p-5 rounded-t-2xl flex justify-between items-center shadow-lg z-10">
+                <div>
+                    <h2 class="text-xl font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-orange-400"></i> ประวัติการสั่ง
+                    </h2>
+                    <p class="text-xs text-slate-400">อัปเดตสถานะอัตโนมัติ</p>
+                </div>
+                <button onclick="closeHistoryModal()" class="w-8 h-8 rounded-full bg-slate-700 text-white hover:bg-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 bg-gray-50 space-y-6" id="history-container">
+                <div class="text-center py-20 text-gray-400 flex flex-col items-center">
+                    <i class="fa-solid fa-receipt text-4xl mb-4 opacity-30"></i>
+                    ยังไม่มีรายการที่สั่ง
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 border-t shadow-lg rounded-b-2xl">
+                <div class="flex justify-between text-slate-800 font-bold text-lg">
+                    <span>ยอดรวมทั้งสิ้น</span>
+                    <span id="history-grand-total">฿0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // --- Initial Setup ---
+    let cart = [];
+    let menus = [];
+    let currentCategory = 'ทั้งหมด';
+    let tableNo = new URLSearchParams(window.location.search).get('table') || '1';
+    let historyInterval = null; // สำหรับ Auto Refresh
+
+    document.getElementById('table-display').innerText = tableNo;
+
+    async function init() {
+        try {
+            const res = await fetch('/api/menus');
+            menus = await res.json();
+            renderMenus(); 
+            setupCategoryButtons();
+            fetchHistory(); // ดึงประวัติครั้งแรก
+            
+            // Auto Refresh History ทุก 5 วินาที
+            setInterval(fetchHistory, 5000); 
+        } catch(e) { console.error(e); }
+    }
+
+    // --- Menu Logic ---
+    function setupCategoryButtons() {
+        const buttons = document.querySelectorAll('.category-btn');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                buttons.forEach(b => {
+                    b.classList.remove('bg-slate-800', 'text-white', 'shadow-lg', 'scale-100');
+                    b.classList.add('bg-white', 'text-gray-600', 'border', 'border-gray-200', 'hover:bg-gray-100');
+                });
+                btn.classList.remove('bg-white', 'text-gray-600', 'border', 'border-gray-200', 'hover:bg-gray-100');
+                btn.classList.add('bg-slate-800', 'text-white', 'shadow-lg', 'scale-100');
+                
+                currentCategory = btn.innerText;
+                renderMenus();
+            });
+        });
+    }
+
+    function renderMenus() {
+        const container = document.getElementById('menu-container');
+        const filteredMenus = currentCategory === 'ทั้งหมด' 
+            ? menus 
+            : menus.filter(m => m.category === currentCategory);
+
+        container.innerHTML = filteredMenus.map(m => `
+            <div class="bg-white rounded-2xl p-3 shadow-sm flex gap-4 border border-gray-100 relative overflow-hidden group">
+                <img src="${m.image || 'https://via.placeholder.com/150'}" class="w-24 h-24 rounded-xl object-cover bg-gray-100">
+                <div class="flex-1 flex flex-col justify-between py-1">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-lg leading-tight mb-1">${m.name}</h3>
+                        <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-md">${m.category}</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="text-lg font-bold text-orange-500">฿${m.price}</span>
+                        <button onclick="addToCart(${m.id})" class="bg-slate-900 text-white w-9 h-9 rounded-lg flex items-center justify-center shadow-lg hover:bg-orange-500 hover:shadow-orange-200 transition active:scale-90">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // --- Cart Logic ---
+    function addToCart(id) {
+        const menu = menus.find(m => m.id === id);
+        const existing = cart.find(c => c.id === id);
+        if(existing) existing.qty++;
+        else cart.push({ ...menu, qty: 1 });
+        
+        updateCartBarUI();
+        
+        // Visual Feedback
+        const badge = document.getElementById('cart-count').parentElement;
+        badge.classList.add('scale-110', 'bg-orange-600');
+        setTimeout(() => badge.classList.remove('scale-110', 'bg-orange-600'), 200);
+    }
+
+    function updateQty(id, change) {
+        const itemIndex = cart.findIndex(c => c.id === id);
+        if (itemIndex > -1) {
+            cart[itemIndex].qty += change;
+            if (cart[itemIndex].qty <= 0) cart.splice(itemIndex, 1);
+        }
+        renderCartModalItems();
+        updateCartBarUI();
+        if (cart.length === 0) closeCartModal();
+    }
+
+    function updateCartBarUI() {
+        const count = cart.reduce((s, i) => s + i.qty, 0);
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        
+        document.getElementById('cart-count').innerText = count;
+        document.getElementById('cart-total').innerText = '฿' + total.toLocaleString();
+        
+        const bar = document.getElementById('cart-bar');
+        if (count > 0) bar.classList.remove('translate-y-[150%]');
+        else bar.classList.add('translate-y-[150%]');
+    }
+
+    // --- Modal Controls ---
+    function openCartModal() {
+        if(cart.length === 0) return;
+        renderCartModalItems();
+        document.getElementById('cart-modal').classList.remove('hidden');
+    }
+    function closeCartModal() { document.getElementById('cart-modal').classList.add('hidden'); }
+    
+    function goToPayment() {
+        closeCartModal();
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        document.getElementById('final-total').innerText = '฿' + total.toLocaleString();
+        document.getElementById('payment-modal').classList.remove('hidden');
+    }
+    function closePaymentModal() { 
+        document.getElementById('payment-modal').classList.add('hidden');
+        openCartModal();
+    }
+
+    function renderCartModalItems() {
+        const list = document.getElementById('cart-items-list');
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        document.getElementById('cart-modal-total').innerText = '฿' + total.toLocaleString();
+
+        list.innerHTML = cart.map(item => `
+            <div class="flex items-center justify-between bg-white border border-gray-100 p-3 rounded-xl shadow-sm">
+                <div class="flex items-center gap-3">
+                    <img src="${item.image || 'https://via.placeholder.com/80'}" class="w-16 h-16 rounded-lg object-cover bg-gray-100">
+                    <div>
+                        <h4 class="font-bold text-slate-800">${item.name}</h4>
+                        <p class="text-orange-500 font-bold">฿${item.price}</p>
+                    </div>
+                </div>
+                <div class="flex items-center bg-gray-100 rounded-lg p-1">
+                    <button onclick="updateQty(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center bg-white rounded shadow text-slate-600 active:scale-90 transition">
+                        ${item.qty === 1 ? '<i class="fa-solid fa-trash text-red-500 text-xs"></i>' : '<i class="fa-solid fa-minus text-xs"></i>'}
+                    </button>
+                    <span class="w-8 text-center font-bold text-slate-800">${item.qty}</span>
+                    <button onclick="updateQty(${item.id}, 1)" class="w-8 h-8 flex items-center justify-center bg-slate-800 text-white rounded shadow active:scale-90 transition">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // --- Order History & Status Logic ---
+    
+    async function confirmOrder() {
+        const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+        const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+        const orderData = { table: tableNo, items: cart, total: total, paymentMethod: paymentMethod };
+
+        try {
+            const res = await fetch('/api/orders', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(orderData)
+            });
+
+            if(res.ok) {
+                document.getElementById('payment-modal').classList.add('hidden');
+                cart = [];
+                updateCartBarUI();
+                
+                // เปิดหน้า History ทันทีเพื่อให้ลูกค้าเห็นสถานะ
+                fetchHistory();
+                openHistoryModal();
+            }
+        } catch(e) { alert('Error submitting order'); }
+    }
+
+    async function fetchHistory() {
+        try {
+            // ส่ง param ?table=XX ไปด้วย
+            const res = await fetch(`/api/orders?table=${tableNo}`);
+            const orders = await res.json();
+            
+            // กรองเอาเฉพาะออเดอร์ที่ยังไม่จ่าย (ถ้ามี Flow จ่ายทีหลัง) หรือแสดงทั้งหมดตามใจชอบ
+            // ในที่นี้เราแสดงทั้งหมด
+            renderHistory(orders);
+            
+            // Show Badge if active orders exist
+            const activeOrders = orders.filter(o => o.status !== 'served' && o.status !== 'completed');
+            const badge = document.getElementById('active-order-badge');
+            if(activeOrders.length > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+            
+        } catch(e) { console.error(e); }
+    }
+
+    function renderHistory(orders) {
+        const container = document.getElementById('history-container');
+        let grandTotal = 0;
+        
+        if (orders.length === 0) {
+            container.innerHTML = `<div class="text-center py-20 text-gray-400 flex flex-col items-center"><i class="fa-solid fa-receipt text-4xl mb-4 opacity-30"></i>ยังไม่มีรายการที่สั่ง</div>`;
+            document.getElementById('history-grand-total').innerText = '฿0';
+            return;
+        }
+
+        container.innerHTML = orders.map(order => {
+            grandTotal += order.total;
+            
+            // Config Status Colors & Text
+            let statusBadge = '';
+            if (order.status === 'paid' || order.status === 'pending') {
+                statusBadge = '<span class="bg-gray-200 text-gray-600 px-3 py-1 rounded-full text-xs font-bold animate-pulse">⏳ รอคิวครัว</span>';
+            } else if (order.status === 'cooking') {
+                statusBadge = '<span class="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-fire blink"></i> กำลังปรุง</span>';
+            } else if (order.status === 'served') {
+                statusBadge = '<span class="bg-green-100 text-green-600 px-3 py-1 rounded-full text-xs font-bold"><i class="fa-solid fa-check"></i> เสิร์ฟแล้ว</span>';
+            }
+
+            return `
+            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm relative overflow-hidden">
+                <div class="flex justify-between items-start mb-3 border-b border-gray-100 pb-2">
+                    <div>
+                        <span class="text-xs text-gray-400">Order #${order.id}</span>
+                        <div class="text-xs text-gray-400">${order.time}</div>
+                    </div>
+                    ${statusBadge}
+                </div>
+                <div class="space-y-2">
+                    ${order.items.map(item => `
+                        <div class="flex justify-between text-sm">
+                            <span class="text-slate-700"><span class="font-bold text-slate-900">x${item.qty}</span> ${item.name}</span>
+                            <span class="text-slate-500">฿${item.price * item.qty}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="mt-3 pt-2 border-t border-gray-100 flex justify-between items-center">
+                    <span class="text-xs text-gray-500">รวมรายการนี้</span>
+                    <span class="font-bold text-slate-800">฿${order.total}</span>
+                </div>
+            </div>
+            `;
+        }).join('');
+
+        document.getElementById('history-grand-total').innerText = '฿' + grandTotal.toLocaleString();
+    }
+
+    function openHistoryModal() {
+        document.getElementById('history-modal').classList.remove('hidden');
+    }
+    function closeHistoryModal() {
+        document.getElementById('history-modal').classList.add('hidden');
+    }
+
+    // Styles
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeInUp 0.4s ease-out forwards; }
+    `;
+    document.head.appendChild(style);
+
+    init();
+    </script>
+</body>
+</html>
